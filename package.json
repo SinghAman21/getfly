@@ -6,7 +6,9 @@
     "dev": "vite client",
     "dev:api": "node --watch --env-file-if-exists=.env server/src/index.ts",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && vite build client"
+    "build": "bun run typecheck && vite build client",
+    "start": "node --env-file-if-exists=.env server/src/index.ts",
+    "test:integration": "node --env-file-if-exists=.env --test tests/api.test.mjs"
   },
   "dependencies": {
     "express": "^5.1.0",
