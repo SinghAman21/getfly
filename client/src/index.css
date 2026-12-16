@@ -1,1 +1,22 @@
 @import "tailwindcss";
+
+@theme {
+  --color-paper: #f6f5ee;
+  --color-ink: #202b24;
+  --color-muted: #526058;
+  --color-pine: #163c30;
+  --color-mint: #e9f2e9;
+  --color-line: #e0e5db;
+  --font-display: Georgia, Cambria, "Times New Roman", serif;
+}
+
+@layer base {
+  body { @apply min-h-screen bg-paper text-ink antialiased; }
+  button:enabled { @apply cursor-pointer; }
+  button:focus-visible, input[type=checkbox]:focus-visible { @apply outline-2 outline-offset-2 outline-pine; }
+}
+
+.task-progress { appearance: none; background-color: var(--color-mint); }
+.task-progress::-webkit-progress-bar { background-color: var(--color-mint); }
+.task-progress::-webkit-progress-value { border-radius: 999px; background-color: var(--color-pine); }
+.task-progress::-moz-progress-bar { border-radius: 999px; background-color: var(--color-pine); }

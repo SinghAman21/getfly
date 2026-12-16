@@ -1,41 +1,60 @@
 # Daylist
 
-A layout scaffold for the GetFly personal task manager assignment. It includes a responsive task dashboard and account screens built with React, TypeScript, Vite, and Tailwind CSS. The Express API includes a MongoDB connectivity check.
+Daylist is a personal task manager built for the GetFly React internship assignment in [goal.pdf](goal.pdf). Create an account, organize tasks by priority and deadline, and track what is pending, upcoming, overdue, or completed. Each account has its own task list.
 
-## Run the frontend
+## Run locally
 
-Install Node.js 22.12+ or a newer supported release and npm, then run:
+You need Bun, Node.js 22.18 or newer, and either Docker Compose or an installed MongoDB Community Server.
 
 ```sh
-npm install
-npm run dev
+bun install --frozen-lockfile
+cp .env.example .env
+docker compose up -d
 ```
 
-Open the localhost URL printed by Vite. The task preview supports creating, editing, deleting, completing, reopening, searching, and filtering sample tasks. Changes reset on refresh. The sign-in, registration, and profile screens are previews.
-
-## Run the API with local MongoDB
-
-Install MongoDB Community Server and run from the project root:
+Compose binds MongoDB to localhost and keeps its files in the project's ignored `.mongo-data/` directory. If MongoDB is installed directly, run the following in place of Docker Compose:
 
 ```sh
 mkdir -p .mongo-data
 mongod --dbpath .mongo-data --bind_ip 127.0.0.1
 ```
 
-In another terminal, run:
+Start the API and frontend in separate terminals from the project root.
 
 ```sh
-cp .env.example .env
-npm run dev:api
+bun run dev:api
 ```
 
-Open `http://127.0.0.1:3001/api/health` to check the database connection. `API_PORT` is the local API port, `MONGODB_URI` is the connection string, and `MONGODB_DATABASE` is the database name. The example file includes local defaults. Keep `.env` and `.mongo-data/` out of Git.
+```sh
+bun run dev
+```
 
-## Project structure
+Open **http://localhost:5173** and create an account. The frontend proxies API requests to Express during development. Check the database connection at **http://127.0.0.1:3001/api/health**.
 
-- `client/` contains the task dashboard, account screens, and Tailwind setup.
-- `server/` contains the Express entry point and MongoDB health endpoint.
+For a build served by Express, run `bun run build` followed by `bun run start` and open **http://127.0.0.1:3001**.
 
-Authentication and MongoDB task persistence are pending. When those routes are added, task operations must derive the owner from the authenticated session and restrict each query to that owner.
+## Configuration
 
-Run `npm run build` to type-check the project and build the frontend.
+| Variable | Local default | Purpose |
+|---|---|---|
+| `API_PORT` | `3001` | Express port and Vite's API proxy target |
+| `MONGODB_URI` | `mongodb://127.0.0.1:27017` | MongoDB connection string |
+| `MONGODB_DATABASE` | `getfly_tasks` | Application database |
+| `COOKIE_SECURE` | `false` | Set to `true` when serving the app over HTTPS |
+
+Keep real credentials in your local environment. The setup above uses an unauthenticated MongoDB instance bound to localhost for development.
+
+## How it works
+
+- `client/` contains the responsive React and Tailwind interface for tasks, account access, and profile settings.
+- `server/` runs the TypeScript Express API on Node.js. MongoDB stores users, sessions, and tasks.
+- Passwords use salted scrypt hashes. The browser receives an HTTP-only, SameSite session cookie, and the server stores a hash of its random token. Signing out revokes the current session. Changing the password revokes other sessions.
+- The API assigns each task an owner from the authenticated session, then includes that owner in every list, read, update, and delete query. Attempting to access another account's task returns the same response as an unknown task.
+
+## Verification
+
+Run `bun run build` to type-check and compile the app. With MongoDB running, run `bun run test:integration` to verify account registration, profile and password changes, session revocation, the task lifecycle, and isolation between two accounts. The integration test uses a temporary MongoDB database and removes it after the run.
+
+## Dashboard
+
+![Daylist dashboard showing task views, search and priority filters, with four sample tasks](docs/dashboard.png)
